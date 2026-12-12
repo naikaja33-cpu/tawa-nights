@@ -215,7 +215,13 @@ $('orderForm').onsubmit=e=>{
 };
 $('contactForm').onsubmit=e=>{e.preventDefault();$('contactOut').hidden=false;$('contactOut').textContent=`Thanks, ${$('cname').value}. The form works, but this demo does not send messages yet.`};
 render();
-
+fetch('https://api.frankfurter.dev/v2/rates?base=INR&quotes=GBP,USD')
+  .then(r=>r.json())
+  .then(rows=>{
+    rows.forEach(({quote,rate})=>[...MENU,...EVENTS].forEach(x=>x.p[quote]=Math.ceil(x.p.INR*rate*2)/2));
+    render();
+  })
+  .catch(()=>{}); // if it fails, the fixed prices stay
 /* chicken dash */
 const cv=$('game'),g=cv.getContext('2d'),GROUND=330;
 let y,vy,obs,pts,speed,next,state='ready',last=0,best=+store.get('best')||0,endedAt=-1000;
